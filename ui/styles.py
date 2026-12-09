@@ -123,10 +123,72 @@ _DARK = dict(
 )
 
 
+_LIGHT_OVERRIDES = """
+QTableWidget, QTableView {
+    background-color: #FFFFFF;
+    alternate-background-color: #F8FAFC;
+    color: #0F172A;
+    gridline-color: #E2E8F0;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    selection-background-color: #E0E7FF;
+    selection-color: #0F172A;
+}
+QTableWidget::item:selected, QTableView::item:selected {
+    background-color: #E0E7FF;
+    color: #0F172A;
+}
+QHeaderView::section {
+    background-color: #F1F5F9;
+    color: #1E293B;
+    border: none;
+    border-right: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 6px 8px;
+    font-weight: 600;
+}
+QTableCornerButton::section {
+    background-color: #F1F5F9;
+    border: none;
+    border-right: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
+}
+QTextBrowser, QTextEdit, QPlainTextEdit {
+    background-color: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 8px;
+    selection-background-color: #4F46E5;
+    selection-color: #FFFFFF;
+}
+"""
+
+
+def get_light_palette():
+    """Возвращает светлую QPalette, перекрывающую системную тёмную тему Windows."""
+    from PySide6.QtGui import QColor, QPalette
+
+    pal = QPalette()
+    pal.setColor(QPalette.ColorRole.Window, QColor("#F8FAFC"))
+    pal.setColor(QPalette.ColorRole.WindowText, QColor("#0F172A"))
+    pal.setColor(QPalette.ColorRole.Base, QColor("#FFFFFF"))
+    pal.setColor(QPalette.ColorRole.AlternateBase, QColor("#F8FAFC"))
+    pal.setColor(QPalette.ColorRole.ToolTipBase, QColor("#FFFFFF"))
+    pal.setColor(QPalette.ColorRole.ToolTipText, QColor("#0F172A"))
+    pal.setColor(QPalette.ColorRole.Text, QColor("#0F172A"))
+    pal.setColor(QPalette.ColorRole.Button, QColor("#FFFFFF"))
+    pal.setColor(QPalette.ColorRole.ButtonText, QColor("#0F172A"))
+    pal.setColor(QPalette.ColorRole.Highlight, QColor("#4F46E5"))
+    pal.setColor(QPalette.ColorRole.HighlightedText, QColor("#FFFFFF"))
+    return pal
+
+
 def get_stylesheet(dark: bool = False) -> str:
     """Возвращает QSS для выбранной темы."""
     palette = dict(_DARK if dark else _LIGHT)
     palette["muted"] = "#94A3B8" if dark else "#64748B"
     icon_muted = "#475569" if dark else "#CBD5E1"
     icons = _build_icons("dark" if dark else "light", palette["text"], icon_muted)
-    return _TEMPLATE.format(**palette, **icons)
+    qss = _TEMPLATE.format(**palette, **icons)
+    return qss if dark else qss + _LIGHT_OVERRIDES

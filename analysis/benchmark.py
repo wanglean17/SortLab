@@ -178,6 +178,7 @@ def run_benchmark_series(
     seed: int | None = DEFAULT_SEED,
     progress_callback: ProgressCallback | None = None,
     is_cancelled: CancelCheck | None = None,
+    on_start: ProgressCallback | None = None,
 ) -> BenchmarkSeriesResult:
     """Проводит серию экспериментов по списку размеров массивов с усреднением времени.
 
@@ -195,6 +196,8 @@ def run_benchmark_series(
         seed: Зерно генератора данных (по умолчанию ``4517``).
         progress_callback: Колбэк ``(completed_steps, total_steps, status_text)``.
         is_cancelled: Колбэк проверки отмены ``() -> bool``.
+        on_start: Необязательный колбэк, вызываемый ПЕРЕД каждым запуском
+            (``(completed_steps, total_steps, status_text)``): показывает, что считается сейчас.
 
     Returns:
         Объект ``BenchmarkSeriesResult`` с точками измерений и группировкой по алгоритмам.
@@ -239,6 +242,12 @@ def run_benchmark_series(
                     cancelled = True
                     break
 
+                if on_start is not None:
+                    on_start(
+                        completed_ops,
+                        total_ops,
+                        f"Считается: {algo.name_ru} | n={size} | повтор {repeat_idx + 1}/{repeats}",
+                    )
                 run_res = algo.run(base_arr.copy())
                 times.append(run_res.metrics.execution_time)
                 sample_metrics = run_res.metrics

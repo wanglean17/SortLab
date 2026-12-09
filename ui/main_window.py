@@ -8,7 +8,10 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from ui.styles import get_stylesheet
+from ui.comparison_tab import ComparisonTab
+from ui.experiment_tab import ExperimentTab
+from ui.learning_tab import LearningTab
+from ui.styles import get_light_palette, get_stylesheet
 from ui.visualization_tab import VisualizationTab
 
 ABOUT_HTML = """
@@ -58,6 +61,8 @@ class MainWindow(QMainWindow):
         self.resize(1280, 720)
         self.setMinimumSize(1000, 600)
         self._dark = False
+        app = QApplication.instance()
+        self._system_palette = app.palette() if isinstance(app, QApplication) else None
 
         central = QWidget()
         central.setObjectName("root")
@@ -77,9 +82,12 @@ class MainWindow(QMainWindow):
         self.tabs = QTabWidget()
         self.visualization_tab = VisualizationTab()
         self.tabs.addTab(self.visualization_tab, "Визуализация")
-        self.tabs.addTab(_placeholder("Будет добавлено на этапе 3"), "Сравнение")
-        self.tabs.addTab(_placeholder("Будет добавлено на этапе 3"), "Эксперимент")
-        self.tabs.addTab(_placeholder("Будет добавлено на этапе 3"), "Обучение")
+        self.comparison_tab = ComparisonTab()
+        self.experiment_tab = ExperimentTab()
+        self.learning_tab = LearningTab()
+        self.tabs.addTab(self.comparison_tab, "Сравнение")
+        self.tabs.addTab(self.experiment_tab, "Эксперимент")
+        self.tabs.addTab(self.learning_tab, "Обучение")
         about = QTextBrowser()
         about.setHtml(ABOUT_HTML)
         about.setOpenExternalLinks(False)
@@ -88,13 +96,28 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
         self._apply_theme()
 
+    def closeEvent(self, event) -> None:  # noqa: N802
+        self.comparison_tab.shutdown()
+        self.experiment_tab.shutdown()
+        self.learning_tab.guess_tab.stop()
+        super().closeEvent(event)
+
     def toggle_theme(self) -> None:
         self._dark = not self._dark
         self._apply_theme()
 
     def _apply_theme(self) -> None:
+        app = QApplication.instance()
+        if isinstance(app, QApplication):
+            if self._dark and self._system_palette is not None:
+                app.setPalette(self._system_palette)
+            elif not self._dark:
+                app.setPalette(get_light_palette())
         self.setStyleSheet(get_stylesheet(self._dark))
         self.visualization_tab.set_dark(self._dark)
+        self.comparison_tab.set_dark(self._dark)
+        self.experiment_tab.set_dark(self._dark)
+        self.learning_tab.set_dark(self._dark)
         self.theme_btn.setText("☀ Светлая тема" if self._dark else "🌙 Тёмная тема")
 
 
