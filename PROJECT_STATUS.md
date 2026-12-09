@@ -89,3 +89,16 @@
 - Функции:
   - `benchmark_on_array(arr: Sequence[int], algorithms: Sequence[str | SortAlgorithm] | None = None, repeats: int = 1, progress_callback: ProgressCallback | None = None, is_cancelled: CancelCheck | None = None) -> dict[str, SortResult]`
   - `run_benchmark_series(sizes: Sequence[int] = DEFAULT_BENCHMARK_SIZES, dataset_type: DatasetType | str = "random", algorithms: Sequence[str | SortAlgorithm] | None = None, repeats: int = 3, seed: int | None = 4517, progress_callback: ProgressCallback | None = None, is_cancelled: CancelCheck | None = None) -> BenchmarkSeriesResult`
+
+---
+
+### Этап 2 из 3 — GUI на PySide6 и вкладка «Визуализация» (ЗАВЕРШЁН)
+
+- **Новые модули**:
+  - `visualization/visualizer_widget.py` — `VisualizerWidget` (QPainter): столбцы с поддержкой отрицательных значений (пунктирная нулевая линия), легенда цветов (обычный / сравнение / перестановка / pivot / отсортировано), числа на столбцах при `n <= 35`, строка комментария шага. API: `set_array(arr, description)`, `set_step(SortStep)`, `set_palette(LIGHT_PALETTE | DARK_PALETTE)`.
+  - `ui/styles.py` — `get_stylesheet(dark: bool)`: светлая и тёмная QSS-темы (Segoe UI, скругления 8px, индиго-акцент).
+  - `ui/visualization_tab.py` — `VisualizationTab`: слева данные (алгоритм, тип, размер 10..200 по умолчанию 30, seed 4517 + «Случайный seed», генерация, загрузка .txt/.csv до 200 чисел) и воспроизведение (Старт/Пауза/Шаг/Сброс, слайдер скорости 1000..2 мс через `QTimer`); в центре визуализатор; справа живая статистика, теоретическая сложность и «Чистое время сортировки (без анимации)» (`run()` на копии массива).
+  - `ui/main_window.py` — `MainWindow` (`QTabWidget`): «Визуализация», «Сравнение»/«Эксперимент»/«Обучение» (заглушки «Будет добавлено на этапе 3»), «О проекте» (описание, архитектура, команда 4517); кнопка переключения темы; `run_gui()`.
+  - `main.py` — по умолчанию запускает GUI; `python main.py --cli` — прежняя CLI-проверка ядра.
+- **Проверки**: `pytest` — 328 passed (тесты этапа 1 не затронуты); `smoke_test_gui.py` (offscreen) — создание `MainWindow` на 1366×768, прогон всех 6 алгоритмов до конца, переключение тем и вкладок без ошибок.
+- **Для Этапа 3**: вкладки «Сравнение», «Эксперимент», «Обучение» — заглушки в `MainWindow.__init__` (`_placeholder`), заменить на реальные виджеты; тяжёлые бенчмарки запускать в `QThread` с `progress_callback`/`is_cancelled`; `VisualizationTab.set_dark()` / `ui.styles.get_stylesheet()` — общая тема.

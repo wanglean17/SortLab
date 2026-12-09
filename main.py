@@ -40,11 +40,22 @@ def _build_parser() -> argparse.ArgumentParser:
         default=3,
         help="Количество повторов для усреднения времени (по умолчанию: 3).",
     )
+    parser.add_argument(
+        "--cli",
+        action="store_true",
+        help="Запустить CLI-проверку ядра вместо графического интерфейса.",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Запускает демонстрационную CLI-проверку всех 6 алгоритмов сортировки."""
+    """Запускает GUI; с флагом ``--cli`` — CLI-проверку всех 6 алгоритмов."""
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--cli" not in argv:
+        from ui.main_window import run_gui
+
+        return run_gui([sys.argv[0], *argv])
+    argv.remove("--cli")
     args = _build_parser().parse_args(argv)
 
     source = generate_array(
