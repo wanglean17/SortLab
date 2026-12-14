@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
 from ui.comparison_tab import ComparisonTab
 from ui.experiment_tab import ExperimentTab
 from ui.learning_tab import LearningTab
-from ui.styles import get_light_palette, get_stylesheet
+from ui.styles import get_dark_palette, get_light_palette, get_stylesheet
 from ui.visualization_tab import VisualizationTab
 
 ABOUT_HTML = """
@@ -62,7 +62,8 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(1000, 600)
         self._dark = False
         app = QApplication.instance()
-        self._system_palette = app.palette() if isinstance(app, QApplication) else None
+        if isinstance(app, QApplication) and app.style().objectName().lower() != "fusion":
+            app.setStyle("Fusion")
 
         central = QWidget()
         central.setObjectName("root")
@@ -109,10 +110,7 @@ class MainWindow(QMainWindow):
     def _apply_theme(self) -> None:
         app = QApplication.instance()
         if isinstance(app, QApplication):
-            if self._dark and self._system_palette is not None:
-                app.setPalette(self._system_palette)
-            elif not self._dark:
-                app.setPalette(get_light_palette())
+            app.setPalette(get_dark_palette() if self._dark else get_light_palette())
         self.setStyleSheet(get_stylesheet(self._dark))
         self.visualization_tab.set_dark(self._dark)
         self.comparison_tab.set_dark(self._dark)
@@ -126,6 +124,8 @@ def run_gui(argv: list[str] | None = None) -> int:
     import sys
 
     app = QApplication.instance() or QApplication(argv if argv is not None else sys.argv)
+    if isinstance(app, QApplication):
+        app.setStyle("Fusion")
     window = MainWindow()
     window.show()
     return app.exec()

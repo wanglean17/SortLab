@@ -104,10 +104,22 @@ QComboBox QAbstractItemView {{ background: {input_bg}; color: {text}; border: 1p
 QSlider::groove:horizontal {{ height: 6px; background: {border}; border-radius: 3px; }}
 QSlider::sub-page:horizontal {{ background: {accent}; border-radius: 3px; }}
 QSlider::handle:horizontal {{ background: {accent}; width: 16px; margin: -6px 0; border-radius: 8px; }}
-QTextBrowser, QTextEdit {{ background: {input_bg}; border: 1px solid {border}; border-radius: 8px; padding: 8px; }}
-QScrollBar:vertical {{ background: transparent; width: 10px; }}
+QTextBrowser, QTextEdit, QPlainTextEdit {{ background: {input_bg}; color: {text}; border: 1px solid {border}; border-radius: 8px; padding: 8px; }}
+QSplitter::handle {{ background-color: {border}; }}
+QSplitter::handle:horizontal {{ width: 2px; margin: 0 3px; }}
+QSplitter::handle:vertical {{ height: 2px; margin: 3px 0; }}
+QSplitter::handle:hover {{ background-color: {accent}; }}
+QProgressBar {{ background-color: {input_bg}; color: {text}; border: 1px solid {border};
+    border-radius: 6px; text-align: center; min-height: 18px; max-height: 18px; font-weight: 600; }}
+QProgressBar::chunk {{ background-color: {accent}; border-radius: 5px; }}
+QScrollBar:vertical {{ background: transparent; width: 10px; margin: 0; }}
 QScrollBar::handle:vertical {{ background: {border}; border-radius: 5px; min-height: 24px; }}
-QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; width: 0; }}
+QScrollBar::handle:vertical:hover {{ background: {muted}; }}
+QScrollBar:horizontal {{ background: transparent; height: 10px; margin: 0; }}
+QScrollBar::handle:horizontal {{ background: {border}; border-radius: 5px; min-width: 24px; }}
+QScrollBar::handle:horizontal:hover {{ background: {muted}; }}
+QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; width: 0; background: none; border: none; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 QFrame#card {{ background: {panel}; border: 1px solid {border}; border-radius: 10px; }}
 """
 
@@ -138,6 +150,9 @@ QTableWidget::item:selected, QTableView::item:selected {
     background-color: #E0E7FF;
     color: #0F172A;
 }
+QHeaderView {
+    background-color: #F1F5F9;
+}
 QHeaderView::section {
     background-color: #F1F5F9;
     color: #1E293B;
@@ -162,11 +177,67 @@ QTextBrowser, QTextEdit, QPlainTextEdit {
     selection-background-color: #4F46E5;
     selection-color: #FFFFFF;
 }
+QSplitter::handle {
+    background-color: #CBD5E1;
+}
+QSplitter::handle:hover {
+    background-color: #4F46E5;
+}
+"""
+
+_DARK_OVERRIDES = """
+QTableWidget, QTableView {
+    background-color: #1E293B;
+    alternate-background-color: #162032;
+    color: #F1F5F9;
+    gridline-color: #334155;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    selection-background-color: #4F46E5;
+    selection-color: #FFFFFF;
+}
+QTableWidget::item:selected, QTableView::item:selected {
+    background-color: #4F46E5;
+    color: #FFFFFF;
+}
+QHeaderView {
+    background-color: #334155;
+}
+QHeaderView::section {
+    background-color: #334155;
+    color: #F1F5F9;
+    border: none;
+    border-right: 1px solid #475569;
+    border-bottom: 1px solid #475569;
+    padding: 6px 8px;
+    font-weight: 600;
+}
+QTableCornerButton::section {
+    background-color: #334155;
+    border: none;
+    border-right: 1px solid #475569;
+    border-bottom: 1px solid #475569;
+}
+QTextBrowser, QTextEdit, QPlainTextEdit {
+    background-color: #0F172A;
+    color: #F1F5F9;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px;
+    selection-background-color: #6366F1;
+    selection-color: #FFFFFF;
+}
+QSplitter::handle {
+    background-color: #334155;
+}
+QSplitter::handle:hover {
+    background-color: #6366F1;
+}
 """
 
 
 def get_light_palette():
-    """Возвращает светлую QPalette, перекрывающую системную тёмную тему Windows."""
+    """Возвращает светлую QPalette, независимую от системной темы Windows."""
     from PySide6.QtGui import QColor, QPalette
 
     pal = QPalette()
@@ -184,6 +255,25 @@ def get_light_palette():
     return pal
 
 
+def get_dark_palette():
+    """Возвращает тёмную QPalette, независимую от системной темы Windows."""
+    from PySide6.QtGui import QColor, QPalette
+
+    pal = QPalette()
+    pal.setColor(QPalette.ColorRole.Window, QColor("#0B1120"))
+    pal.setColor(QPalette.ColorRole.WindowText, QColor("#F1F5F9"))
+    pal.setColor(QPalette.ColorRole.Base, QColor("#0F172A"))
+    pal.setColor(QPalette.ColorRole.AlternateBase, QColor("#162032"))
+    pal.setColor(QPalette.ColorRole.ToolTipBase, QColor("#1E293B"))
+    pal.setColor(QPalette.ColorRole.ToolTipText, QColor("#F1F5F9"))
+    pal.setColor(QPalette.ColorRole.Text, QColor("#F1F5F9"))
+    pal.setColor(QPalette.ColorRole.Button, QColor("#1E293B"))
+    pal.setColor(QPalette.ColorRole.ButtonText, QColor("#F1F5F9"))
+    pal.setColor(QPalette.ColorRole.Highlight, QColor("#6366F1"))
+    pal.setColor(QPalette.ColorRole.HighlightedText, QColor("#FFFFFF"))
+    return pal
+
+
 def get_stylesheet(dark: bool = False) -> str:
     """Возвращает QSS для выбранной темы."""
     palette = dict(_DARK if dark else _LIGHT)
@@ -191,4 +281,4 @@ def get_stylesheet(dark: bool = False) -> str:
     icon_muted = "#475569" if dark else "#CBD5E1"
     icons = _build_icons("dark" if dark else "light", palette["text"], icon_muted)
     qss = _TEMPLATE.format(**palette, **icons)
-    return qss if dark else qss + _LIGHT_OVERRIDES
+    return qss + (_DARK_OVERRIDES if dark else _LIGHT_OVERRIDES)
